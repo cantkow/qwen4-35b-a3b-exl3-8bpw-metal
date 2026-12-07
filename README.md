@@ -81,6 +81,26 @@ Served on 1x Apple M5 Ultra (macOS arm64, unified memory), `engine_commit = 9149
 - **Structured Output:** **18/18 obey**, **12/12** drafted == plain, bad regex -> HTTP 400.
 - **Tool Calling:** **5/5** tool cases right.
 
+### Verified Native 1M Context (`1,048,576` Tokens) + Vision on Apple M5 Ultra
+
+`Qwen4-35B-A3B` natively supports `max_position_embeddings = 1,048,576` (`rope_theta = 10000000`, no YaRN required) with only 10 `indexed_attention` KV layers (`~24.3 GiB` per 1M stream). Verified live with `CONTEXT=1048576 --vision --drafter radixark`:
+
+| Depth (Prompt Tokens) | Test | Recall / Accuracy | Prefill (tok/s) | Decode (tok/s) | Notes |
+| --- | --- | --- | ---: | ---: | --- |
+| `20,578` | 3-needle NIAH (5% / 50% / 95%) | **3/3 PASS** | `478` | **`164.7`** drafted | Exact (`sha=4ec35dbe2a0b`) |
+| `81,901` | 3-needle NIAH (5% / 50% / 95%) | **3/3 PASS** | `504` | **`149.6`** drafted | Exact (`sha=4ec35dbe2a0b`) |
+| `163,653` | 3-needle NIAH (5% / 50% / 95%) | **3/3 PASS** | `502` | **`147.9`** drafted | Exact (`sha=4ec35dbe2a0b`) |
+| `519,628` | 3-needle NIAH (5% / 50% / 95%) | **3/3 PASS** | `498` | **`134.5`** drafted | Exact (`sha=4ec35dbe2a0b`) |
+| **`999,189` (~1M)** | **5-needle NIAH (26K to 975K)** | **5/5 PASS** | `430` (uncached tail) | **`137.0`** drafted / **`82.2`** plain | **1.67x** DFlash2, bit-exact (`sha=058a2c90b359`), `0.51 s` cache restore on 999K |
+| `131,163` + 2 PNGs | Multimodal Vision + Text NIAH | **4/4 PASS** | `516` | **`237.4`** drafted | 2 images at pos 0 + 50% & 95% needles (`sha=5f69321e389b`) |
+| **`262,049` + 2 PNGs** | **Multimodal Vision + Text NIAH** | **4/4 PASS** | `510` | **`186.5`** drafted | 2 images at pos 0 + 50% & 95% needles (`sha=5f69321e389b`) |
+| 1M ctx (`--parallel 2`) | Built-in 6-case Vision Suite | **6/6 PASS** | - | `50.5` e2e (`145-199` dec) | Cold boot `26.3 s`, vision tower `1.76 GiB` |
+
+To serve at full 1M context on a 128 GB+ Mac (1 stream) or 192 GB+ Mac (2 streams):
+```bash
+CONTEXT=1048576 PARALLEL=1 PROMPT_CACHE_GIB=32 python3 -m mac up
+```
+
 ### Comparison Across Qwen4-35B-A3B EXL3 Runs on Apple M5 Ultra (`recipe-harness`)
 
 | Target (1x Apple M5 Ultra, Metal 4 NAX + `--vision` + DFlash2) | Logic Off | Logic On | Vision | Speculative (Drafted vs Plain) | Receipt |

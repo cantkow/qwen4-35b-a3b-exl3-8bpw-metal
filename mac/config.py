@@ -329,8 +329,8 @@ def validate(s: Settings) -> list[str]:
             problems.append(
                 f"drafter revision must be a 40-char git SHA for serve.drafter={s.drafter!r} (got {s.effective_drafter_revision!r})"
             )
-    if not (1 <= s.context <= 262144):
-        problems.append(f"serve.context must be between 1 and 262144 (got {s.context})")
+    if not (1 <= s.context <= 1048576):
+        problems.append(f"serve.context must be between 1 and 1048576 (got {s.context})")
     if not (1 <= s.parallel <= 16):
         problems.append(f"serve.parallel must be between 1 and 16 (got {s.parallel})")
     if not (1 <= s.port <= 65535):

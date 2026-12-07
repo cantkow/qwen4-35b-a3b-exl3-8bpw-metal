@@ -93,9 +93,13 @@ class TestConfig(unittest.TestCase):
         self.assertNotIn("--instruct-sampling", s.serve_args())
 
     def test_validation_rejects_bad_values(self) -> None:
+        s_1m = config.load(local_path=Path("/nonexistent/local.toml"), environ={"CONTEXT": "1048576"})
+        self.assertEqual(config.validate(s_1m), [])
+        self.assertIn("1048576", s_1m.serve_args())
+
         s = config.load(
             local_path=Path("/nonexistent/local.toml"),
-            environ={"CONTEXT": "500000", "PROFILE": "invalid", "INSTRUCT_SAMPLING": "bogus"},
+            environ={"CONTEXT": "2000000", "PROFILE": "invalid", "INSTRUCT_SAMPLING": "bogus"},
         )
         problems = config.validate(s)
         self.assertTrue(any("serve.context" in p for p in problems))
