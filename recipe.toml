@@ -33,7 +33,7 @@ drafter_dir = ""                 # optional pre-staged drafter directory; empty 
 # Native Apple Silicon Metal 4 NAX Qwen4-35B-A3B EXL3 (4bpw & 8bpw) + OTF Q8 DFlash2 + Vision branch on BobClawblaw/TensorFold.
 tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
 tensorfold_branch = "feat/qwen4-metal4-unified"
-tensorfold_sha = "1f970698149994313200dbb40c17024ba1d6188f"
+tensorfold_sha = "c9ac5751d14a3bdce063e287ebddc2999741b194"
 tensorfold_src = ""              # optional local TensorFold checkout; `build` adds a detached worktree under tf_cache
 zig = "~/.local/zig-0.17.0/zig"  # Zig 0.17.0 (.zig-version in the checkout); falls back to `zig` on PATH
 binary = ""                      # optional prebuilt tensorfold-native to serve with instead of the pinned build
